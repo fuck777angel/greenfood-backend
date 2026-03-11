@@ -1,0 +1,59 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Чат #{{ conversation.id }} | GreenFood Admin{% endblock %}
+{% block page_title %}Диалог с клиентом{% endblock %}
+{% block page_subtitle %}{{ conversation.client.name or "Без имени" }} • {{ conversation.client.phone }}{% endblock %}
+
+{% block content %}
+    <section class="grid cols-2">
+        <div class="card">
+            <h2>Переписка</h2>
+            <div class="timeline">
+                {% for message in messages %}
+                    <div class="message {{ 'manager' if message.sender_type == 'manager' else 'client' }}">
+                        <div class="message-meta">{{ message.sender_type }} • {{ message.created_at|dt }}</div>
+                        <div>{{ message.text or "Изображение" }}</div>
+                        {% if message.image_url %}
+                            <div class="muted" style="margin-top: 8px;">{{ message.image_url }}</div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="muted">Сообщений пока нет.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card hero-card">
+                <h2>Ответ менеджера</h2>
+                <form method="post" class="stack">
+                    <label>Статус чата
+                        <select name="status">
+                            {% for status in ['open', 'resolved', 'closed'] %}
+                                <option value="{{ status }}" {% if conversation.status == status %}selected{% endif %}>{{ status }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>Сообщение
+                        <textarea name="text" placeholder="Напишите ответ клиенту"></textarea>
+                    </label>
+                    <div class="button-row">
+                        <button type="submit" class="primary">Отправить / сохранить</button>
+                        <a class="btn ghost" href="{{ url_for('admin.chats') }}">Назад к списку</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Контекст</h2>
+                <div class="metric-list">
+                    <div class="metric-row"><span class="muted">Клиент</span><strong>{{ conversation.client.name or "Без имени" }}</strong></div>
+                    <div class="metric-row"><span class="muted">Телефон</span><strong>{{ conversation.client.phone }}</strong></div>
+                    <div class="metric-row"><span class="muted">Тема</span><strong>{{ conversation.subject }}</strong></div>
+                    <div class="metric-row"><span class="muted">Статус</span><strong>{{ conversation.status }}</strong></div>
+                    <div class="metric-row"><span class="muted">Последнее сообщение</span><strong>{{ conversation.last_message_at|dt }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

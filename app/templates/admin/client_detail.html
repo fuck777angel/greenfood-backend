@@ -1,0 +1,133 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Клиент #{{ client.id }} | GreenFood Admin{% endblock %}
+{% block page_title %}Карточка клиента{% endblock %}
+{% block page_subtitle %}Редактирование профиля, заметок, заказов и переписки{% endblock %}
+
+{% block content %}
+    <section class="grid cols-2">
+        <div class="card">
+            <h2>{{ client.name or "Новый клиент" }}</h2>
+            <div class="chip-row" style="margin-bottom: 16px;">
+                <span class="chip">{{ client.phone }}</span>
+                <span class="chip">{{ client.referral_code }}</span>
+                {% if client.is_active %}
+                    <span class="chip success">Активен</span>
+                {% else %}
+                    <span class="chip danger">Отключён</span>
+                {% endif %}
+            </div>
+            <form method="post" class="stack">
+                <div class="field-row">
+                    <label>Имя
+                        <input type="text" name="name" value="{{ client.name }}">
+                    </label>
+                    <label>Телефон
+                        <input type="text" value="{{ client.phone }}" disabled>
+                    </label>
+                </div>
+                <div class="field-row triple">
+                    <label>Возраст
+                        <input type="number" name="age" value="{{ client.age }}">
+                    </label>
+                    <label>Вес
+                        <input type="number" step="0.1" name="weight" value="{{ client.weight }}">
+                    </label>
+                    <label>Рост
+                        <input type="number" name="height" value="{{ client.height }}">
+                    </label>
+                </div>
+                <div class="field-row triple">
+                    <label>Пол
+                        <input type="text" name="gender" value="{{ client.gender }}">
+                    </label>
+                    <label>Активность
+                        <input type="text" name="activity_level" value="{{ client.activity_level }}">
+                    </label>
+                    <label>Баланс клиента
+                        <input type="number" name="cashback_balance" value="{{ client.cashback_balance }}">
+                    </label>
+                </div>
+                <div class="field-row">
+                    <label>Язык
+                        <select name="language">
+                            <option value="ru" {% if client.language == 'ru' %}selected{% endif %}>Русский</option>
+                            <option value="uz" {% if client.language == 'uz' %}selected{% endif %}>O‘zbekcha</option>
+                            <option value="en" {% if client.language == 'en' %}selected{% endif %}>English</option>
+                        </select>
+                    </label>
+                    <label>Тема
+                        <select name="theme_mode">
+                            <option value="system" {% if client.theme_mode == 'system' %}selected{% endif %}>system</option>
+                            <option value="light" {% if client.theme_mode == 'light' %}selected{% endif %}>light</option>
+                            <option value="dark" {% if client.theme_mode == 'dark' %}selected{% endif %}>dark</option>
+                        </select>
+                    </label>
+                </div>
+                <label>Внутренние заметки
+                    <textarea name="notes">{{ client.notes }}</textarea>
+                </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" name="is_active" {% if client.is_active %}checked{% endif %}>
+                    Клиент активен
+                </label>
+                <div class="button-row">
+                    <button type="submit" class="primary">Сохранить клиента</button>
+                    <a class="btn ghost" href="{{ url_for('admin.clients') }}">Назад к базе</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="grid">
+            <div class="card hero-card">
+                <h2>Ключевые данные</h2>
+                <div class="metric-list">
+                    <div class="metric-row"><span class="muted">Дата регистрации</span><strong>{{ client.created_at|dt }}</strong></div>
+                    <div class="metric-row"><span class="muted">Последний вход</span><strong>{{ client.last_login_at|dt }}</strong></div>
+                    <div class="metric-row"><span class="muted">Язык / тема</span><strong>{{ client.language }} / {{ client.theme_mode }}</strong></div>
+                    <div class="metric-row"><span class="muted">Заказы</span><strong>{{ orders|length }}</strong></div>
+                    <div class="metric-row"><span class="muted">Чаты</span><strong>{{ conversations|length }}</strong></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Последние заказы</h2>
+                <div class="timeline">
+                    {% for order in orders[:5] %}
+                        <div class="news-card">
+                            <strong>{{ order.tariff_name }}</strong>
+                            <div class="muted">{{ order.created_at|dt }}</div>
+                            <div>{{ order.total|money }} • {{ order.status }}</div>
+                            <div class="muted">{{ order.address }}</div>
+                        </div>
+                    {% else %}
+                        <div class="muted">У клиента пока нет заказов.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Чаты</h2>
+                <div class="timeline">
+                    {% for conversation in conversations %}
+                        <div class="news-card">
+                            <strong>{{ conversation.subject }}</strong>
+                            <div class="muted">{{ conversation.last_message_at|dt }}</div>
+                            <div class="chip-row" style="margin-top: 10px;">
+                                <span class="chip {% if conversation.status == 'open' %}success{% else %}muted{% endif %}">{{ conversation.status }}</span>
+                                {% if conversation.unread_for_manager %}
+                                    <span class="chip danger">Нужно ответить</span>
+                                {% endif %}
+                            </div>
+                            <div class="button-row" style="margin-top: 12px;">
+                                <a class="btn small primary" href="{{ url_for('admin.chat_detail', conversation_id=conversation.id) }}">Открыть чат</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="muted">Чатов пока нет.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

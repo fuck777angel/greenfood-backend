@@ -1,0 +1,104 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Тарифы | GreenFood Admin{% endblock %}
+{% block page_title %}Тарифы и пакеты{% endblock %}
+{% block page_subtitle %}Управление карточками программ питания, калорийностью и ценами{% endblock %}
+
+{% block content %}
+    <section class="grid cols-2">
+        <div class="card hero-card">
+            <h2>{% if selected %}Редактирование тарифа{% else %}Новый тариф{% endif %}</h2>
+            <form method="post" class="stack">
+                {% if selected %}
+                    <input type="hidden" name="tariff_id" value="{{ selected.id }}">
+                {% endif %}
+                <div class="field-row">
+                    <label>Slug
+                        <input type="text" name="slug" value="{{ selected.slug if selected else '' }}" placeholder="shape-balance">
+                    </label>
+                    <label>Название
+                        <input type="text" name="title" value="{{ selected.title if selected else '' }}" placeholder="Shape Balance">
+                    </label>
+                </div>
+                <div class="field-row triple">
+                    <label>Ккал от
+                        <input type="number" name="kcal_min" value="{{ selected.kcal_min if selected else 1200 }}">
+                    </label>
+                    <label>Ккал до
+                        <input type="number" name="kcal_max" value="{{ selected.kcal_max if selected else 1800 }}">
+                    </label>
+                    <label>Приёмов пищи
+                        <input type="number" name="meals_per_day" value="{{ selected.meals_per_day if selected else 4 }}">
+                    </label>
+                </div>
+                <div class="field-row">
+                    <label>Цена за день
+                        <input type="number" name="price_per_day" value="{{ selected.price_per_day if selected else 0 }}">
+                    </label>
+                    <label>Порядок сортировки
+                        <input type="number" name="sort_order" value="{{ selected.sort_order if selected else 0 }}">
+                    </label>
+                </div>
+                <label>Фишки тарифа, по одной на строку
+                    <textarea name="features">{% if selected %}{{ (selected.features_json or [])|join('\n') }}{% endif %}</textarea>
+                </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" name="is_active" {% if not selected or selected.is_active %}checked{% endif %}>
+                    Активен в приложении
+                </label>
+                <div class="button-row">
+                    <button type="submit" class="primary">Сохранить тариф</button>
+                    {% if selected %}
+                        <a class="btn ghost" href="{{ url_for('admin.tariffs') }}">Создать новый</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Все тарифы</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Ккал</th>
+                            <th>Цена</th>
+                            <th>Статус</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tariff in tariffs %}
+                            <tr>
+                                <td>
+                                    <strong>{{ tariff.title }}</strong><br>
+                                    <span class="muted">{{ tariff.slug }}</span>
+                                </td>
+                                <td>{{ tariff.kcal_min }} - {{ tariff.kcal_max }}</td>
+                                <td>{{ tariff.price_per_day|money }}</td>
+                                <td>
+                                    {% if tariff.is_active %}
+                                        <span class="chip success">Активен</span>
+                                    {% else %}
+                                        <span class="chip muted">Скрыт</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="button-row">
+                                        <a class="btn small ghost" href="{{ url_for('admin.tariffs', edit=tariff.id) }}">Изменить</a>
+                                        <form method="post" action="{{ url_for('admin.delete_tariff', tariff_id=tariff.id) }}">
+                                            <button type="submit" class="small danger">Удалить</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="muted">Тарифов пока нет.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Клиенты | GreenFood Admin{% endblock %}
+{% block page_title %}Клиентская база{% endblock %}
+{% block page_subtitle %}Поиск, просмотр и управление профилями пользователей приложения{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <form method="get" class="inline-form">
+            <input type="text" name="q" value="{{ query }}" placeholder="Поиск по имени или телефону">
+            <button type="submit" class="primary">Найти</button>
+            {% if query %}
+                <a class="btn ghost" href="{{ url_for('admin.clients') }}">Сбросить</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="card" style="margin-top: 18px;">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Клиент</th>
+                        <th>Контакты</th>
+                        <th>Профиль</th>
+                        <th>Баланс</th>
+                        <th>Статус</th>
+                        <th>Последний вход</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client in clients %}
+                        <tr>
+                            <td>#{{ client.id }}</td>
+                            <td>
+                                <strong>{{ client.name or "Без имени" }}</strong><br>
+                                <span class="muted">{{ client.referral_code }}</span>
+                            </td>
+                            <td>{{ client.phone }}<br><span class="muted">{{ client.language }} / {{ client.theme_mode }}</span></td>
+                            <td>
+                                {{ client.age }} лет<br>
+                                <span class="muted">{{ client.weight }} кг / {{ client.height }} см / {{ client.gender or "—" }}</span>
+                            </td>
+                            <td>{{ client.cashback_balance|money }}</td>
+                            <td>
+                                {% if client.is_active %}
+                                    <span class="chip success">Активен</span>
+                                {% else %}
+                                    <span class="chip danger">Отключён</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ client.last_login_at|dt }}</td>
+                            <td><a class="btn small primary" href="{{ url_for('admin.client_detail', client_id=client.id) }}">Карточка</a></td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="8" class="muted">Клиенты не найдены</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

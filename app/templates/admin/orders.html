@@ -1,0 +1,66 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Заказы | GreenFood Admin{% endblock %}
+{% block page_title %}Заказы{% endblock %}
+{% block page_subtitle %}Статусы, комментарии и ручное сопровождение заказов{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <form method="get" class="inline-form">
+            <input type="text" name="q" value="{{ query }}" placeholder="Поиск по клиенту, тарифу или адресу">
+            <select name="status">
+                <option value="">Все статусы</option>
+                <option value="confirmed" {% if selected_status == 'confirmed' %}selected{% endif %}>confirmed</option>
+                <option value="in_progress" {% if selected_status == 'in_progress' %}selected{% endif %}>in_progress</option>
+                <option value="delivered" {% if selected_status == 'delivered' %}selected{% endif %}>delivered</option>
+                <option value="cancelled" {% if selected_status == 'cancelled' %}selected{% endif %}>cancelled</option>
+            </select>
+            <button type="submit" class="primary">Применить</button>
+            <a class="btn ghost" href="{{ url_for('admin.orders') }}">Сбросить</a>
+        </form>
+    </div>
+
+    <div class="card" style="margin-top: 18px;">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Заказ</th>
+                        <th>Клиент</th>
+                        <th>Тариф</th>
+                        <th>Дни</th>
+                        <th>Сумма</th>
+                        <th>Управление</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td>
+                                <strong>#{{ order.id }}</strong><br>
+                                <span class="muted">{{ order.created_at|dt }}</span>
+                            </td>
+                            <td>{{ order.client.name or "Без имени" }}<br><span class="muted">{{ order.client.phone }}</span></td>
+                            <td>{{ order.tariff_name }}<br><span class="muted">{{ order.address }}</span></td>
+                            <td>{{ order.days_selected }} / {{ order.days_delivered }}</td>
+                            <td>{{ order.total|money }}</td>
+                            <td>
+                                <form method="post" action="{{ url_for('admin.update_order', order_id=order.id) }}" class="stack">
+                                    <select name="status">
+                                        {% for status in ['confirmed', 'in_progress', 'delivered', 'cancelled'] %}
+                                            <option value="{{ status }}" {% if order.status == status %}selected{% endif %}>{{ status }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <textarea name="notes" placeholder="Внутренняя заметка">{{ order.notes }}</textarea>
+                                    <button type="submit" class="small primary">Сохранить</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="6" class="muted">Заказы не найдены.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

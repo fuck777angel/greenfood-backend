@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}GreenFood Admin{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <p class="brand-title">GreenFood</p>
+                <small>Управление приложением, клиентами, новостями, чатами и SMS.</small>
+            </div>
+            <nav class="nav">
+                <a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">Дашборд <span>01</span></a>
+                <a href="{{ url_for('admin.clients') }}" class="{% if request.endpoint in ['admin.clients', 'admin.client_detail'] %}active{% endif %}">Клиенты <span>02</span></a>
+                <a href="{{ url_for('admin.tariffs') }}" class="{% if request.endpoint == 'admin.tariffs' %}active{% endif %}">Тарифы <span>03</span></a>
+                <a href="{{ url_for('admin.news') }}" class="{% if request.endpoint == 'admin.news' %}active{% endif %}">Новости <span>04</span></a>
+                <a href="{{ url_for('admin.orders') }}" class="{% if request.endpoint == 'admin.orders' %}active{% endif %}">Заказы <span>05</span></a>
+                <a href="{{ url_for('admin.chats') }}" class="{% if request.endpoint in ['admin.chats', 'admin.chat_detail'] %}active{% endif %}">Чат менеджера <span>06</span></a>
+                <a href="{{ url_for('admin.sms_settings') }}" class="{% if request.endpoint in ['admin.sms_settings', 'admin.sms_settings_test'] %}active{% endif %}">SMS и OTP <span>07</span></a>
+            </nav>
+            <div class="sidebar-meta" style="margin-top: 24px;">
+                <p style="margin-bottom: 6px;">Логин по умолчанию</p>
+                <strong>admin / admin123</strong>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="topbar">
+                <div>
+                    <h1 class="page-title">{% block page_title %}GreenFood Admin{% endblock %}</h1>
+                    <div class="page-subtitle">{% block page_subtitle %}Операционное управление приложением{% endblock %}</div>
+                </div>
+                <div class="topbar-actions">
+                    {% if current_admin %}
+                        <div class="admin-badge">
+                            <div>
+                                <strong>{{ current_admin.display_name }}</strong><br>
+                                <span class="muted">@{{ current_admin.username }}</span>
+                            </div>
+                        </div>
+                        <form action="{{ url_for('admin.logout') }}" method="post">
+                            <button type="submit" class="secondary">Выйти</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack">
+                        {% for category, message in messages %}
+                            <div class="flash {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

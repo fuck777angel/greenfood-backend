@@ -1,0 +1,83 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Новости | GreenFood Admin{% endblock %}
+{% block page_title %}Новости и контент{% endblock %}
+{% block page_subtitle %}Создание новостей, промо-материалов и карточек для приложения{% endblock %}
+
+{% block content %}
+    <section class="grid cols-2">
+        <div class="card hero-card">
+            <h2>{% if selected %}Редактирование новости{% else %}Новая новость{% endif %}</h2>
+            <form method="post" class="stack">
+                {% if selected %}
+                    <input type="hidden" name="news_id" value="{{ selected.id }}">
+                {% endif %}
+                <label>Заголовок
+                    <input type="text" name="title" value="{{ selected.title if selected else '' }}" required>
+                </label>
+                <label>Короткое описание
+                    <textarea name="summary">{{ selected.summary if selected else '' }}</textarea>
+                </label>
+                <label>Полный текст
+                    <textarea name="body">{{ selected.body if selected else '' }}</textarea>
+                </label>
+                <div class="field-row">
+                    <label>Язык
+                        <select name="language">
+                            {% set lang = selected.language if selected else 'ru' %}
+                            <option value="ru" {% if lang == 'ru' %}selected{% endif %}>Русский</option>
+                            <option value="uz" {% if lang == 'uz' %}selected{% endif %}>O‘zbekcha</option>
+                            <option value="en" {% if lang == 'en' %}selected{% endif %}>English</option>
+                            <option value="all" {% if lang == 'all' %}selected{% endif %}>Все языки</option>
+                        </select>
+                    </label>
+                    <label>URL изображения
+                        <input type="text" name="image_url" value="{{ selected.image_url if selected else '' }}" placeholder="https://...">
+                    </label>
+                </div>
+                <label class="checkbox-row">
+                    <input type="checkbox" name="is_published" {% if not selected or selected.is_published %}checked{% endif %}>
+                    Опубликовать сразу
+                </label>
+                <div class="button-row">
+                    <button type="submit" class="primary">Сохранить новость</button>
+                    {% if selected %}
+                        <a class="btn ghost" href="{{ url_for('admin.news') }}">Создать новую</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Лента новостей</h2>
+            <div class="timeline">
+                {% for post in posts %}
+                    <div class="news-card">
+                        <div class="chip-row" style="margin-bottom: 12px;">
+                            <span class="chip">{{ post.language }}</span>
+                            {% if post.is_published %}
+                                <span class="chip success">Опубликовано</span>
+                            {% else %}
+                                <span class="chip muted">Черновик</span>
+                            {% endif %}
+                        </div>
+                        <strong>{{ post.title }}</strong>
+                        <div class="muted" style="margin: 8px 0 12px;">{{ post.created_at|dt }}</div>
+                        <div>{{ post.summary }}</div>
+                        {% if post.image_url %}
+                            <div class="muted" style="margin-top: 10px;">Изображение: {{ post.image_url }}</div>
+                        {% endif %}
+                        <div class="button-row" style="margin-top: 16px;">
+                            <a class="btn small ghost" href="{{ url_for('admin.news', edit=post.id) }}">Редактировать</a>
+                            <form method="post" action="{{ url_for('admin.delete_news', news_id=post.id) }}">
+                                <button type="submit" class="small danger">Удалить</button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="muted">Новостей пока нет.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Дашборд | GreenFood Admin{% endblock %}
+{% block page_title %}Операционный дашборд{% endblock %}
+{% block page_subtitle %}Сводка по приложению, клиентам, заказам и менеджерскому чату{% endblock %}
+
+{% block content %}
+    <section class="grid cols-4">
+        <div class="card stat-card hero-card">
+            <div class="stat-label">Клиенты</div>
+            <div class="stat-value">{{ stats.clients }}</div>
+            <div class="muted">Активная база пользователей приложения</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-label">Заказы</div>
+            <div class="stat-value">{{ stats.orders }}</div>
+            <div class="muted">Все оформленные заказы через мобильное приложение</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-label">Открытые чаты</div>
+            <div class="stat-value">{{ stats.open_chats }}</div>
+            <div class="muted">Диалоги, где менеджеру нужно держать коммуникацию</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-label">Опубликованные новости</div>
+            <div class="stat-value">{{ stats.published_news }}</div>
+            <div class="muted">Контент, который уже можно отдавать в приложение</div>
+        </div>
+    </section>
+
+    <section class="grid cols-2" style="margin-top: 18px;">
+        <div class="card hero-card">
+            <h2>Что можно делать из админки</h2>
+            <div class="chip-row">
+                <span class="chip">Управление тарифами</span>
+                <span class="chip">OTP и SMS provider</span>
+                <span class="chip">Новости и промо</span>
+                <span class="chip">Клиентская база</span>
+                <span class="chip">Чат с менеджером</span>
+                <span class="chip">Обновление заказов</span>
+            </div>
+            <div class="button-row" style="margin-top: 16px;">
+                <a class="btn primary" href="{{ url_for('admin.tariffs') }}">Редактировать тарифы</a>
+                <a class="btn ghost" href="{{ url_for('admin.sms_settings') }}">Открыть SMS настройки</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Быстрый контроль</h2>
+            <div class="metric-list">
+                <div class="metric-row">
+                    <span class="muted">Панель чатов</span>
+                    <a href="{{ url_for('admin.chats') }}"><strong>Открыть</strong></a>
+                </div>
+                <div class="metric-row">
+                    <span class="muted">Новая новость</span>
+                    <a href="{{ url_for('admin.news') }}"><strong>Создать</strong></a>
+                </div>
+                <div class="metric-row">
+                    <span class="muted">Клиентская база</span>
+                    <a href="{{ url_for('admin.clients') }}"><strong>Просмотр</strong></a>
+                </div>
+                <div class="metric-row">
+                    <span class="muted">Заказы</span>
+                    <a href="{{ url_for('admin.orders') }}"><strong>Обновить статусы</strong></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid cols-2" style="margin-top: 18px;">
+        <div class="card">
+            <h2>Последние заказы</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Клиент</th>
+                            <th>Тариф</th>
+                            <th>Сумма</th>
+                            <th>Статус</th>
+                            <th>Дата</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.client.name or "Без имени" }}<br><span class="muted">{{ order.client.phone }}</span></td>
+                                <td>{{ order.tariff_name }}</td>
+                                <td>{{ order.total|money }}</td>
+                                <td><span class="chip {% if order.status == 'confirmed' %}success{% else %}muted{% endif %}">{{ order.status }}</span></td>
+                                <td>{{ order.created_at|dt }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="6" class="muted">Пока заказов нет</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Новые клиенты</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Клиент</th>
+                            <th>Телефон</th>
+                            <th>Последний вход</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for client in recent_clients %}
+                            <tr>
+                                <td>{{ client.name or "Новый клиент" }}</td>
+                                <td>{{ client.phone }}</td>
+                                <td>{{ client.last_login_at|dt }}</td>
+                                <td><a class="btn small ghost" href="{{ url_for('admin.client_detail', client_id=client.id) }}">Открыть</a></td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="4" class="muted">Клиенты ещё не зарегистрированы</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GreenFood Admin Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+    <div class="login-shell">
+        <div class="login-card">
+            <div class="login-accent"></div>
+            <h1 class="page-title" style="font-size: 42px;">GreenFood Admin</h1>
+            <p class="page-subtitle">Управление контентом, клиентами, SMS и менеджерским чатом.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack">
+                        {% for category, message in messages %}
+                            <div class="flash {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form method="post" class="stack">
+                <label>
+                    Логин
+                    <input type="text" name="username" placeholder="admin" required>
+                </label>
+                <label>
+                    Пароль
+                    <input type="password" name="password" placeholder="admin123" required>
+                </label>
+                <button type="submit" class="primary">Войти</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

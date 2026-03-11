@@ -1,0 +1,49 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Чаты | GreenFood Admin{% endblock %}
+{% block page_title %}Чат с менеджером{% endblock %}
+{% block page_subtitle %}Вся коммуникация из приложения в одной таблице для оператора{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Клиент</th>
+                        <th>Тема</th>
+                        <th>Статус</th>
+                        <th>Непрочитанное</th>
+                        <th>Последнее сообщение</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for conversation in conversations %}
+                        <tr>
+                            <td>
+                                <strong>{{ conversation.client.name or "Без имени" }}</strong><br>
+                                <span class="muted">{{ conversation.client.phone }}</span>
+                            </td>
+                            <td>{{ conversation.subject }}</td>
+                            <td>
+                                <span class="chip {% if conversation.status == 'open' %}success{% else %}muted{% endif %}">{{ conversation.status }}</span>
+                            </td>
+                            <td>
+                                {% if conversation.unread_for_manager %}
+                                    <span class="chip danger">Нужно ответить</span>
+                                {% else %}
+                                    <span class="chip muted">Чисто</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ conversation.last_message_at|dt }}</td>
+                            <td><a class="btn small primary" href="{{ url_for('admin.chat_detail', conversation_id=conversation.id) }}">Открыть</a></td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="6" class="muted">Чаты пока пусты.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

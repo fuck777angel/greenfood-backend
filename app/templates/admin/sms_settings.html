@@ -1,0 +1,73 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}SMS Settings | GreenFood Admin{% endblock %}
+{% block page_title %}SMS и OTP центр{% endblock %}
+{% block page_subtitle %}Подключение провайдера SMS, тестовый OTP и настройка auth-потока приложения{% endblock %}
+
+{% block content %}
+    <section class="grid cols-2">
+        <div class="card hero-card">
+            <h2>Параметры SMS API</h2>
+            <form method="post" class="stack">
+                <div class="field-row">
+                    <label>Provider name
+                        <input type="text" name="provider_name" value="{{ settings.provider_name }}">
+                    </label>
+                    <label>Sender
+                        <input type="text" name="sender" value="{{ settings.sender }}">
+                    </label>
+                </div>
+                <label>API URL
+                    <input type="text" name="api_url" value="{{ settings.api_url }}" placeholder="https://provider.example/send">
+                </label>
+                <div class="field-row">
+                    <label>API login
+                        <input type="text" name="api_login" value="{{ settings.api_login }}">
+                    </label>
+                    <label>API key / token
+                        <input type="text" name="api_key" value="{{ settings.api_key }}">
+                    </label>
+                </div>
+                <div class="field-row">
+                    <label class="checkbox-row">
+                        <input type="checkbox" name="enabled" {% if settings.enabled %}checked{% endif %}>
+                        Провайдер включён
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" name="test_mode" {% if settings.test_mode %}checked{% endif %}>
+                        Тестовый режим
+                    </label>
+                </div>
+                <label>Тестовый код OTP
+                    <input type="text" name="test_code" value="{{ settings.test_code }}">
+                </label>
+                <div class="button-row">
+                    <button type="submit" class="primary">Применить</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>Test OTP 123456</h2>
+                <p class="muted">Ниже можно проверить отправку кода без мобильного приложения. Если включён `test_mode`, сервер вернёт тестовый код и запишет OTP в БД.</p>
+                <form method="post" action="{{ url_for('admin.sms_settings_test') }}" class="stack">
+                    <label>Телефон для теста
+                        <input type="text" name="phone" placeholder="998901234567">
+                    </label>
+                    <button type="submit" class="secondary">Test</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Что нужно приложению</h2>
+                <div class="metric-list">
+                    <div class="metric-row"><span class="muted">POST /api/auth/send-otp</span><strong>Отправка SMS</strong></div>
+                    <div class="metric-row"><span class="muted">POST /api/auth/verify-otp</span><strong>Проверка кода</strong></div>
+                    <div class="metric-row"><span class="muted">GET /api/config</span><strong>Конфиг test button</strong></div>
+                    <div class="metric-row"><span class="muted">Текущий test code</span><strong>{{ settings.test_code }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
